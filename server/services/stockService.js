@@ -78,6 +78,16 @@ export const getHistoricalData = async (symbol, interval = "daily") => {
   if (cached) return cached;
 
   try {
+    const useAlpha = Boolean(process.env.ALPHA_VANTAGE_KEY);
+    const useFinnhub = Boolean(process.env.FINNHUB_API_KEY);
+
+    // Fallback-first when Alpha Vantage key is missing.
+    if (!useAlpha && useFinnhub) {
+      const result = await getHistoricalDataFromFinnhub(symbol, interval);
+      cache.set(cacheKey, result, 900);
+      return result;
+    }
+
     let func = "TIME_SERIES_DAILY";
     let seriesKey = "Time Series (Daily)";
 
@@ -99,7 +109,14 @@ export const getHistoricalData = async (symbol, interval = "daily") => {
     });
 
     const timeSeries = data[seriesKey];
-    if (!timeSeries) return [];
+    if (!timeSeries) {
+      if (useFinnhub) {
+        const fallback = await getHistoricalDataFromFinnhub(symbol, interval);
+        cache.set(cacheKey, fallback, 900);
+        return fallback;
+      }
+      return [];
+    }
 
     const result = Object.entries(timeSeries)
       .slice(0, 90)
@@ -116,8 +133,58 @@ export const getHistoricalData = async (symbol, interval = "daily") => {
     cache.set(cacheKey, result, 900);
     return result;
   } catch (err) {
+    if (process.env.FINNHUB_API_KEY) {
+      try {
+        const result = await getHistoricalDataFromFinnhub(symbol, interval);
+        cache.set(cacheKey, result, 900);
+        return result;
+      } catch {
+        // ignore and fall through to generic error
+      }
+    }
     throw new Error("Failed to fetch historical data");
   }
+};
+
+const getHistoricalDataFromFinnhub = async (symbol, interval = "daily") => {
+  const resolution = interval === "weekly" ? "W" : interval === "monthly" ? "M" : "D";
+  const now = Math.floor(Date.now() / 1000);
+  const daysBack =
+    interval === "monthly" ? 3650 : interval === "weekly" ? 3 * 365 : 200;
+  const from = now - daysBack * 86400;
+
+  const { data } = await axios.get(`${FINNHUB_BASE}/stock/candle`, {
+    params: {
+      symbol,
+      resolution,
+      from,
+      to: now,
+      token: process.env.FINNHUB_API_KEY,
+    },
+  });
+
+  if (!data || data.s !== "ok" || !Array.isArray(data.t)) {
+    return [];
+  }
+
+  const result = data.t.map((ts, i) => {
+    const date = new Date(ts * 1000).toISOString().slice(0, 10);
+    return {
+      date,
+      open: Number(data.o?.[i]),
+      high: Number(data.h?.[i]),
+      low: Number(data.l?.[i]),
+      close: Number(data.c?.[i]),
+      volume: Number(data.v?.[i] || 0),
+    };
+  });
+
+  return result.filter((d) =>
+    Number.isFinite(d.open) &&
+    Number.isFinite(d.high) &&
+    Number.isFinite(d.low) &&
+    Number.isFinite(d.close)
+  );
 };
 
 export const getMarketNews = async (category = "general") => {

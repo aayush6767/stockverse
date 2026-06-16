@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { UserButton, useAuth as useClerkAuth } from "@clerk/clerk-react";
 import {
   FiHome,
   FiPieChart,
@@ -18,6 +19,7 @@ import {
 
 const Navbar = () => {
   const { user, logout } = useAuth();
+  const { isLoaded, isSignedIn } = useClerkAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -27,7 +29,7 @@ const Navbar = () => {
     navigate("/");
   };
 
-  if (!user) {
+  if (!isLoaded || !isSignedIn) {
     return (
       <nav className="bg-dark-900/80 backdrop-blur-xl border-b border-dark-700/50 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,10 +41,10 @@ const Navbar = () => {
               </span>
             </Link>
             <div className="flex space-x-3">
-              <Link to="/login" className="btn-secondary text-sm">
+              <Link to="/sign-in" className="btn-secondary text-sm">
                 Login
               </Link>
-              <Link to="/register" className="btn-primary text-sm">
+              <Link to="/sign-up" className="btn-primary text-sm">
                 Sign Up
               </Link>
             </div>
@@ -96,17 +98,13 @@ const Navbar = () => {
             <div className="text-right">
               <p className="text-xs text-dark-400">Balance</p>
               <p className="text-sm font-bold text-emerald-400">
-                ${user.balance?.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                ${(user?.balance ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </p>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="badge-blue">Lvl {user.level || 1}</span>
-              <Link
-                to="/profile"
-                className="w-9 h-9 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold hover:bg-primary-700 transition-colors"
-              >
-                {user.name?.charAt(0).toUpperCase()}
-              </Link>
+              <span className="badge-blue">Lvl {user?.level || 1}</span>
+              <Link to="/profile" className="hidden" />
+              <UserButton afterSignOutUrl="/" />
               <button
                 onClick={handleLogout}
                 className="text-dark-400 hover:text-red-400 transition-colors p-2"

@@ -4,10 +4,10 @@ import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AIChatbot from "./components/AIChatbot";
+import { SignIn, SignUp, SignedIn, SignedOut } from "@clerk/clerk-react";
+import { Navigate } from "react-router-dom";
 
 import Landing from "./pages/Landing";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import StockDetail from "./pages/StockDetail";
 import Portfolio from "./pages/Portfolio";
@@ -43,8 +43,36 @@ function App() {
           />
           <Routes>
             <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/sign-in"
+              element={
+                <>
+                  <SignedIn>
+                    <Navigate to="/dashboard" replace />
+                  </SignedIn>
+                  <SignedOut>
+                    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
+                      <SignIn routing="path" path="/sign-in" />
+                    </div>
+                  </SignedOut>
+                </>
+              }
+            />
+            <Route
+              path="/sign-up"
+              element={
+                <>
+                  <SignedIn>
+                    <Navigate to="/dashboard" replace />
+                  </SignedIn>
+                  <SignedOut>
+                    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
+                      <SignUp routing="path" path="/sign-up" />
+                    </div>
+                  </SignedOut>
+                </>
+              }
+            />
             <Route
               path="/dashboard"
               element={

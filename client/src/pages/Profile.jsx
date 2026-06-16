@@ -6,7 +6,6 @@ import toast from "react-hot-toast";
 import {
   FiUser,
   FiMail,
-  FiLock,
   FiSave,
   FiRefreshCw,
   FiAlertTriangle,
@@ -20,29 +19,16 @@ import {
 const Profile = () => {
   const { user, updateUser, refreshUser, logout } = useAuth();
   const [name, setName] = useState(user?.name || "");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const handleSave = async () => {
-    if (password && password !== confirmPassword) {
-      return toast.error("Passwords don't match");
-    }
-    if (password && password.length < 6) {
-      return toast.error("Password must be at least 6 characters");
-    }
-
     setSaving(true);
     try {
       const payload = { name };
-      if (password) payload.password = password;
-
       const { data } = await api.put("/auth/profile", payload);
       updateUser(data);
-      setPassword("");
-      setConfirmPassword("");
       toast.success("Profile updated! ✅");
     } catch (err) {
       toast.error(err.response?.data?.message || "Update failed");
@@ -221,43 +207,12 @@ const Profile = () => {
 
               <div>
                 <label className="text-sm text-dark-400 mb-1.5 block">
-                  New Password (optional)
+                  Auth
                 </label>
-                <div className="relative">
-                  <FiLock
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-dark-400"
-                    size={18}
-                  />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Leave blank to keep current"
-                    className="input-field pl-11"
-                  />
+                <div className="glass-card p-4 text-sm text-dark-300 border border-dark-700/50">
+                  Passwords are managed by Clerk. Use the profile menu (top-right) to manage your sign-in methods.
                 </div>
               </div>
-
-              {password && (
-                <div>
-                  <label className="text-sm text-dark-400 mb-1.5 block">
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <FiLock
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-dark-400"
-                      size={18}
-                    />
-                    <input
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Confirm new password"
-                      className="input-field pl-11"
-                    />
-                  </div>
-                </div>
-              )}
 
               <button
                 onClick={handleSave}

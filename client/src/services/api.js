@@ -10,21 +10,30 @@ const api = axios.create({
   },
 });
 
-// Add token from localStorage on init
-const token = localStorage.getItem("stockverse_token");
-if (token) {
-  api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-}
+let tokenGetter = null;
+export const setApiTokenGetter = (getter) => {
+  tokenGetter = getter;
+};
+
+api.interceptors.request.use(async (config) => {
+  if (!tokenGetter) return config;
+  try {
+    const token = await tokenGetter();
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {
+    // If token retrieval fails, proceed without auth header.
+  }
+  return config;
+});
 
 // Response interceptor for 401
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("stockverse_token");
-      localStorage.removeItem("stockverse_user");
-      window.location.href = "/login";
-    }
+    // Let callers handle 401s; avoid redirect loops with Clerk.
     return Promise.reject(error);
   }
 );

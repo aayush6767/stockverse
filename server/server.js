@@ -7,7 +7,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, ".env") });
 
 // Validate required environment variables exist
-const requiredEnvVars = ["GEMINI_API_KEY", "FINNHUB_API_KEY", "MONGO_URI", "JWT_SECRET"];
+const requiredEnvVars = [
+  "GEMINI_API_KEY",
+  "FINNHUB_API_KEY",
+  "MONGO_URI",
+  "CLERK_SECRET_KEY",
+  "CLERK_PUBLISHABLE_KEY",
+];
 const missingVars = requiredEnvVars.filter(v => !process.env[v]);
 if (missingVars.length > 0) {
   console.error(`❌ Missing critical environment variables: ${missingVars.join(", ")}`);
@@ -17,6 +23,7 @@ if (missingVars.length > 0) {
 import express from "express";
 import "express-async-errors";
 import cors from "cors";
+import { clerkMiddleware } from "@clerk/express";
 import connectDB from "./config/db.js";
 import { attachHttpErrorLogging, logUnhandledRejections } from "./middleware/httpDebugLog.js";
 
@@ -38,6 +45,13 @@ import leaderboardRoutes from "./routes/leaderboard.js";
 
 const app = express();
 
+// Initialize Clerk explicitly (prevents env resolution mismatches)
+app.use(
+  clerkMiddleware({
+    secretKey: process.env.CLERK_SECRET_KEY,
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+  })
+);
 app.use(cors());
 app.use(express.json());
 app.use(attachHttpErrorLogging());
@@ -81,7 +95,7 @@ Environment: ${process.env.NODE_ENV || "development"}
 
 🔍 Environment Variables Status:
   ✅ MONGO_URI: ${process.env.MONGO_URI ? "Configured" : "❌ Missing"}
-  ${process.env.JWT_SECRET ? "✅" : "❌"} JWT_SECRET: ${process.env.JWT_SECRET ? "Configured" : "Missing"}
+  ${process.env.CLERK_SECRET_KEY ? "✅" : "❌"} CLERK_SECRET_KEY: ${process.env.CLERK_SECRET_KEY ? "Configured" : "Missing"}
   ${process.env.FINNHUB_API_KEY ? "✅" : "❌"} FINNHUB_API_KEY: ${process.env.FINNHUB_API_KEY ? "Configured" : "Missing"}
   ${process.env.GEMINI_API_KEY ? "✅" : "❌"} GEMINI_API_KEY: ${process.env.GEMINI_API_KEY ? "Configured" : "Missing"}
   ${process.env.ALPHA_VANTAGE_KEY ? "✅" : "❌"} ALPHA_VANTAGE_KEY: ${process.env.ALPHA_VANTAGE_KEY ? "Configured" : "Missing"}

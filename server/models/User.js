@@ -19,6 +19,7 @@ const achievementSchema = new mongoose.Schema({
 
 const userSchema = new mongoose.Schema(
   {
+    clerkUserId: { type: String, unique: true, sparse: true, index: true },
     name: { type: String, required: true, trim: true },
     email: {
       type: String,
@@ -27,7 +28,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    password: { type: String, required: true, minlength: 6 },
+    password: { type: String, required: false, minlength: 6, select: false },
     avatar: {
       type: String,
       default: "",
@@ -47,12 +48,14 @@ const userSchema = new mongoose.Schema(
 
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
+  if (!this.password) return next();
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
