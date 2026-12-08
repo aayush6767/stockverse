@@ -44,7 +44,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route
-              path="/sign-in"
+              path="/sign-in/*"
               element={
                 <>
                   <SignedIn>
@@ -59,7 +59,7 @@ function App() {
               }
             />
             <Route
-              path="/sign-up"
+              path="/sign-up/*"
               element={
                 <>
                   <SignedIn>

@@ -44,6 +44,7 @@ import leaderboardRoutes from "./routes/leaderboard.js";
 
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Initialize Clerk explicitly (prevents env resolution mismatches)
 app.use(
