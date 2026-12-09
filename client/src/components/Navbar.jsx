@@ -77,7 +77,7 @@ const Navbar = () => {
                   <div className="panel">
                     <div className="stage stage--fade-br">
                       <div className="at-corner" style={{ "--ax": "24px", "--ay": "24px" }}>
-                        <div className="ui ui-panel ui-stat" data-ui="stat" data-from="61" data-to="68" data-suffix="%">
+                        <div className="ui ui-panel ui-stat">
                           <div className="ui-stat__head">
                             <div className="ui-stat__top">
                               <span className="ui-stat__label">Win rate</span>

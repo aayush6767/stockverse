@@ -30,18 +30,22 @@ const AppNavbar = () => {
   if (!isLoaded || !isSignedIn) {
     return (
       <header className="sticky top-0 z-50 bg-[#eef0f3] border-b border-[#0b0c0e]/10 h-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex justify-between items-center">
-          <Link to="/" className="inline-flex items-center gap-2 font-display font-medium text-xl text-[#0b0c0e] tracking-tight">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex justify-between items-center gap-3">
+          <Link to="/" className="inline-flex items-center gap-2 font-display font-medium text-lg sm:text-xl text-[#0b0c0e] tracking-tight shrink-0 whitespace-nowrap">
             <span className="mark" data-mark="stack" aria-hidden="true" />
             <span>StockVerse</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/sign-in" className="btn-secondary">
-              Sign in
-            </Link>
-            <Link to="/sign-up" className="btn-primary">
-              Start paper trading
-            </Link>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {location.pathname !== "/sign-in" && (
+              <Link to="/sign-in" className="btn-secondary whitespace-nowrap px-3.5 sm:px-4 text-xs sm:text-sm">
+                Sign in
+              </Link>
+            )}
+            {location.pathname !== "/sign-up" && (
+              <Link to="/sign-up" className="btn-primary whitespace-nowrap px-3.5 sm:px-4 text-xs sm:text-sm">
+                Start trading
+              </Link>
+            )}
           </div>
         </div>
       </header>
