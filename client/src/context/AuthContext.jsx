@@ -4,9 +4,11 @@ import api from "../services/api";
 
 const AuthContext = createContext();
 
+export const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
 export const useAuth = () => useContext(AuthContext);
 
-export const AuthProvider = ({ children }) => {
+const ClerkAuthProvider = ({ children }) => {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const { signOut } = useClerk();
   const [user, setUser] = useState(null);
@@ -64,6 +66,8 @@ export const AuthProvider = ({ children }) => {
       value={{
         user,
         loading,
+        isLoaded,
+        isSignedIn,
         logout,
         updateUser,
         refreshUser,
@@ -73,3 +77,21 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+const GuestAuthProvider = ({ children }) => (
+  <AuthContext.Provider
+    value={{
+      user: null,
+      loading: false,
+      isLoaded: true,
+      isSignedIn: false,
+      logout: async () => {},
+      updateUser: () => {},
+      refreshUser: async () => {},
+    }}
+  >
+    {children}
+  </AuthContext.Provider>
+);
+
+export const AuthProvider = hasClerkKey ? ClerkAuthProvider : GuestAuthProvider;

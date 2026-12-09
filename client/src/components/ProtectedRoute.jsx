@@ -1,15 +1,13 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useAuth as useClerkAuth } from "@clerk/clerk-react";
 
 const ProtectedRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-  const { isLoaded, isSignedIn } = useClerkAuth();
+  const { user, loading, isLoaded, isSignedIn } = useAuth();
 
   if (!isLoaded || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+      <div className="min-h-screen flex items-center justify-center bg-[#eef0f3]">
+        <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#0b0c0e]/15 border-t-[#1f2de6]" />
       </div>
     );
   }
@@ -17,8 +15,8 @@ const ProtectedRoute = ({ children }) => {
   if (!isSignedIn) return <Navigate to="/sign-in" />;
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+      <div className="min-h-screen flex items-center justify-center bg-[#eef0f3]">
+        <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#0b0c0e]/15 border-t-[#1f2de6]" />
       </div>
     );
   }

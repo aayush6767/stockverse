@@ -23,3 +23,9 @@ Thumbs.db
 
 # Vite
 client/dist/
+
+# Local verification artifacts and skills
+.taste-skill/
+client/.taste-skill/
+shots/
+.agents/

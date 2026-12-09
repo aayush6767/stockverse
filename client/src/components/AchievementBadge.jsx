@@ -1,19 +1,21 @@
+import { FiAward } from "react-icons/fi";
+
 const AchievementBadge = ({ achievement, size = "md" }) => {
   const sizes = {
-    sm: "w-10 h-10 text-lg",
-    md: "w-14 h-14 text-2xl",
-    lg: "w-20 h-20 text-3xl",
+    sm: "w-10 h-10 text-base",
+    md: "w-12 h-12 text-lg",
+    lg: "w-16 h-16 text-xl",
   };
 
   return (
     <div className="flex flex-col items-center text-center group">
       <div
-        className={`${sizes[size]} bg-dark-700 rounded-2xl flex items-center justify-center border border-dark-600 group-hover:border-primary-500/50 group-hover:bg-dark-600 transition-all duration-300`}
+        className={`${sizes[size]} bg-[#eef0f3] rounded flex items-center justify-center border border-[#0b0c0e]/12 text-[#1f2de6] group-hover:border-[#1f2de6]/40 transition-colors`}
         title={achievement.description}
       >
-        {achievement.icon}
+        <FiAward size={size === "sm" ? 16 : size === "lg" ? 24 : 20} />
       </div>
-      <span className="text-xs text-dark-400 mt-1.5 max-w-[80px] truncate">
+      <span className="text-xs text-[#5d6470] mt-1.5 max-w-[90px] truncate font-medium">
         {achievement.title}
       </span>
     </div>

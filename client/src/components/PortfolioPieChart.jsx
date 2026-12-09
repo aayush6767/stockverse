@@ -4,22 +4,22 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const COLORS = [
-  "#6366f1",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#06b6d4",
-  "#ec4899",
-  "#f97316",
-  "#14b8a6",
-  "#a855f7",
+  "#1f2de6",
+  "#0f8a54",
+  "#0b0c0e",
+  "#3f6a92",
+  "#b4760c",
+  "#5d6470",
+  "#196b6b",
+  "#c92a2a",
+  "#6c8e63",
+  "#3549f5",
 ];
 
 const PortfolioPieChart = ({ holdings }) => {
   if (!holdings || holdings.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 text-dark-400">
+      <div className="flex items-center justify-center h-64 text-sm text-[#5d6470]">
         No holdings to display
       </div>
     );
@@ -31,9 +31,9 @@ const PortfolioPieChart = ({ holdings }) => {
       {
         data: holdings.map((h) => h.currentValue || h.totalInvested),
         backgroundColor: COLORS.slice(0, holdings.length),
-        borderColor: "#0f172a",
-        borderWidth: 3,
-        hoverOffset: 8,
+        borderColor: "#ffffff",
+        borderWidth: 2,
+        hoverOffset: 6,
       },
     ],
   };
@@ -41,26 +41,26 @@ const PortfolioPieChart = ({ holdings }) => {
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: "65%",
+    cutout: "66%",
     plugins: {
       legend: {
         position: "right",
         labels: {
-          color: "#94a3b8",
-          padding: 15,
+          color: "#0b0c0e",
+          padding: 14,
           usePointStyle: true,
-          pointStyleWidth: 12,
-          font: { size: 12 },
+          pointStyleWidth: 10,
+          font: { size: 12, family: '"Funnel Sans", system-ui, sans-serif' },
         },
       },
       tooltip: {
-        backgroundColor: "#1e293b",
-        titleColor: "#f1f5f9",
-        bodyColor: "#f1f5f9",
-        borderColor: "#334155",
+        backgroundColor: "#0b0c0e",
+        titleColor: "#eef0f3",
+        bodyColor: "#eef0f3",
+        borderColor: "rgba(255,255,255,0.12)",
         borderWidth: 1,
-        padding: 12,
-        cornerRadius: 10,
+        padding: 10,
+        cornerRadius: 4,
         callbacks: {
           label: (ctx) => {
             const total = ctx.dataset.data.reduce((a, b) => a + b, 0);

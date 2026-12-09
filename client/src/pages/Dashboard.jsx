@@ -13,6 +13,7 @@ import {
   FiArrowRight,
   FiPieChart,
   FiTarget,
+  FiCpu,
 } from "react-icons/fi";
 
 const Dashboard = () => {
@@ -65,34 +66,35 @@ const Dashboard = () => {
     }
   };
 
+  const overallReturn = portfolio?.overallReturn || 0;
   const stats = [
     {
       label: "Net Worth",
       value: `$${(portfolio?.netWorth || user?.balance || 100000).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: FiDollarSign,
-      color: "text-emerald-400",
-      bgColor: "bg-emerald-500/10",
+      color: "text-[#0b0c0e]",
+      bgColor: "bg-[#eef0f3] border border-[#0b0c0e]/10",
     },
     {
       label: "Total P&L",
-      value: `${(portfolio?.overallReturn || 0) >= 0 ? "+" : ""} $${(portfolio?.overallReturn || 0).toFixed(2)}`,
+      value: `${overallReturn >= 0 ? "+" : "-"}$${Math.abs(overallReturn).toFixed(2)}`,
       icon: FiTrendingUp,
-      color: (portfolio?.overallReturn || 0) >= 0 ? "text-emerald-400" : "text-red-400",
-      bgColor: (portfolio?.overallReturn || 0) >= 0 ? "bg-emerald-500/10" : "bg-red-500/10",
+      color: overallReturn >= 0 ? "text-[#0f8a54]" : "text-[#c92a2a]",
+      bgColor: overallReturn >= 0 ? "bg-[#0f8a54]/10" : "bg-[#c92a2a]/10",
     },
     {
       label: "Total Trades",
       value: portfolio?.totalTrades || user?.totalTrades || 0,
       icon: FiActivity,
-      color: "text-primary-400",
-      bgColor: "bg-primary-500/10",
+      color: "text-[#1f2de6]",
+      bgColor: "bg-[#1f2de6]/10",
     },
     {
       label: "Win Rate",
       value: `${portfolio?.winRate || 0}%`,
       icon: FiTarget,
-      color: "text-yellow-400",
-      bgColor: "bg-yellow-500/10",
+      color: "text-[#8f5c00]",
+      bgColor: "bg-[#b4760c]/12",
     },
   ];
 
@@ -100,7 +102,7 @@ const Dashboard = () => {
     return (
       <div className="page-container">
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#0b0c0e]/15 border-t-[#1f2de6]"></div>
         </div>
       </div>
     );
@@ -111,26 +113,26 @@ const Dashboard = () => {
       {/* Welcome Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold mb-1">
-            Welcome back, {user?.name?.split(" ")[0]}! 👋
+          <h1 className="text-3xl font-medium text-[#0b0c0e] mb-1">
+            Welcome back, {user?.name?.split(" ")[0] || "Trader"}
           </h1>
-          <p className="text-dark-400">
-            Level {user?.level || 1} Trader · {user?.xp || 0} XP
+          <p className="text-sm text-[#5d6470] font-mono tabular-nums">
+            Level {user?.level || 1} · {user?.xp || 0} XP
           </p>
         </div>
 
         {/* Search */}
         <div className="relative w-full md:w-80">
-          <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
+          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5d6470]" size={16} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search stocks (e.g., AAPL, Tesla)"
-            className="input-field pl-11 pr-4"
+            className="input-field pl-10 pr-4"
           />
           {searchResults.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-2 glass-card max-h-64 overflow-y-auto z-40">
+            <div className="absolute top-full left-0 right-0 mt-1.5 glass-card max-h-64 overflow-y-auto z-40 divide-y divide-[#0b0c0e]/8">
               {searchResults.map((result) => (
                 <button
                   key={result.symbol}
@@ -139,19 +141,19 @@ const Dashboard = () => {
                     setSearchResults([]);
                     setSearchQuery("");
                   }}
-                  className="w-full text-left px-4 py-3 hover:bg-dark-700/50 transition flex justify-between items-center"
+                  className="w-full text-left px-4 py-3 hover:bg-[#eef0f3] transition flex justify-between items-center"
                 >
-                  <div>
-                    <span className="font-bold text-white">{result.symbol}</span>
-                    <p className="text-xs text-dark-400 truncate max-w-[200px]">{result.name}</p>
+                  <div className="min-w-0">
+                    <span className="font-display font-medium text-[#0b0c0e]">{result.symbol}</span>
+                    <p className="text-xs text-[#5d6470] truncate max-w-[200px]">{result.name}</p>
                   </div>
-                  <FiArrowRight className="text-dark-400" size={14} />
+                  <FiArrowRight className="text-[#5d6470]" size={14} />
                 </button>
               ))}
             </div>
           )}
           {searching && (
-            <div className="absolute top-full left-0 right-0 mt-2 glass-card p-4 text-center text-dark-400 z-40">
+            <div className="absolute top-full left-0 right-0 mt-1.5 glass-card p-4 text-center text-sm text-[#5d6470] z-40">
               Searching...
             </div>
           )}
@@ -159,34 +161,34 @@ const Dashboard = () => {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {stats.map((stat, i) => (
           <div key={i} className="stat-card">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-dark-400">{stat.label}</span>
-              <div className={`p-2 rounded-lg ${stat.bgColor}`}>
-                <stat.icon className={stat.color} size={18} />
+              <span className="text-xs font-medium text-[#5d6470] uppercase tracking-wider">{stat.label}</span>
+              <div className={`p-2 rounded ${stat.bgColor}`}>
+                <stat.icon className={stat.color} size={16} />
               </div>
             </div>
-            <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
+            <p className={`text-xl font-mono font-medium tabular-nums ${stat.color}`}>{stat.value}</p>
           </div>
         ))}
       </div>
 
       {/* XP Progress Bar */}
       <div className="glass-card p-5 mb-8">
-        <div className="flex justify-between items-center mb-2">
-          <div className="flex items-center gap-3">
-            <FiAward className="text-yellow-400" size={20} />
-            <span className="font-semibold">Level {user?.level || 1}</span>
+        <div className="flex justify-between items-center mb-2.5">
+          <div className="flex items-center gap-2.5">
+            <FiAward className="text-[#8f5c00]" size={18} />
+            <span className="font-display font-medium text-[#0b0c0e]">Level {user?.level || 1}</span>
           </div>
-          <span className="text-sm text-dark-400">
+          <span className="text-xs font-mono text-[#5d6470] tabular-nums">
             {user?.xp || 0} / {((user?.level || 1) * 200)} XP
           </span>
         </div>
-        <div className="h-3 bg-dark-700 rounded-full overflow-hidden">
+        <div className="h-2.5 bg-[#e2e5ea] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-primary-500 to-purple-500 rounded-full transition-all duration-700"
+            className="h-full bg-[#1f2de6] rounded-full transition-all duration-700"
             style={{
               width: `${Math.min(
                 ((user?.xp || 0) % 200) / 200 * 100,
@@ -201,31 +203,31 @@ const Dashboard = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <Link
           to="/portfolio"
-          className="glass-card p-4 hover:border-primary-500/40 transition-all text-center group"
+          className="glass-card p-4 hover:border-[#1f2de6]/40 hover:-translate-y-0.5 transition-all text-center group"
         >
-          <FiPieChart className="mx-auto mb-2 text-primary-400 group-hover:scale-110 transition-transform" size={24} />
-          <span className="text-sm font-medium">My Portfolio</span>
+          <FiPieChart className="mx-auto mb-2 text-[#1f2de6] group-hover:scale-105 transition-transform" size={20} />
+          <span className="text-sm font-medium text-[#0b0c0e]">My Portfolio</span>
         </Link>
         <Link
           to="/ai-advisor"
-          className="glass-card p-4 hover:border-purple-500/40 transition-all text-center group"
+          className="glass-card p-4 hover:border-[#1f2de6]/40 hover:-translate-y-0.5 transition-all text-center group"
         >
-          <span className="block text-2xl mb-1 group-hover:scale-110 transition-transform">🤖</span>
-          <span className="text-sm font-medium">AI Advisor</span>
+          <FiCpu className="mx-auto mb-2 text-[#1f2de6] group-hover:scale-105 transition-transform" size={20} />
+          <span className="text-sm font-medium text-[#0b0c0e]">AI Advisor</span>
         </Link>
         <Link
           to="/leaderboard"
-          className="glass-card p-4 hover:border-yellow-500/40 transition-all text-center group"
+          className="glass-card p-4 hover:border-[#1f2de6]/40 hover:-translate-y-0.5 transition-all text-center group"
         >
-          <FiAward className="mx-auto mb-2 text-yellow-400 group-hover:scale-110 transition-transform" size={24} />
-          <span className="text-sm font-medium">Leaderboard</span>
+          <FiAward className="mx-auto mb-2 text-[#8f5c00] group-hover:scale-105 transition-transform" size={20} />
+          <span className="text-sm font-medium text-[#0b0c0e]">Leaderboard</span>
         </Link>
         <Link
           to="/screener"
-          className="glass-card p-4 hover:border-cyan-500/40 transition-all text-center group"
+          className="glass-card p-4 hover:border-[#1f2de6]/40 hover:-translate-y-0.5 transition-all text-center group"
         >
-          <FiSearch className="mx-auto mb-2 text-cyan-400 group-hover:scale-110 transition-transform" size={24} />
-          <span className="text-sm font-medium">Stock Screener</span>
+          <FiSearch className="mx-auto mb-2 text-[#0b0c0e] group-hover:scale-105 transition-transform" size={20} />
+          <span className="text-sm font-medium text-[#0b0c0e]">Stock Screener</span>
         </Link>
       </div>
 
@@ -234,40 +236,42 @@ const Dashboard = () => {
         <div className="mb-8">
           <div className="flex justify-between items-center mb-4">
             <h2 className="section-title mb-0">Your Holdings</h2>
-            <Link to="/portfolio" className="text-primary-400 text-sm hover:underline flex items-center gap-1">
+            <Link to="/portfolio" className="text-[#1f2de6] text-sm font-medium hover:underline flex items-center gap-1">
               View All <FiArrowRight size={14} />
             </Link>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="text-xs text-dark-400 border-b border-dark-700/50">
-                  <th className="text-left py-3 px-4">Symbol</th>
-                  <th className="text-right py-3 px-4">Qty</th>
-                  <th className="text-right py-3 px-4">Avg Price</th>
-                  <th className="text-right py-3 px-4">Current</th>
-                  <th className="text-right py-3 px-4">P&L</th>
-                </tr>
-              </thead>
-              <tbody>
-                {portfolio.holdings.slice(0, 5).map((h) => (
-                  <tr
-                    key={h.symbol}
-                    className="border-b border-dark-800/50 hover:bg-dark-800/30 cursor-pointer transition"
-                    onClick={() => navigate(`/stock/${h.symbol}`)}
-                  >
-                    <td className="py-3 px-4 font-bold">{h.symbol}</td>
-                    <td className="py-3 px-4 text-right">{h.quantity}</td>
-                    <td className="py-3 px-4 text-right">${h.avgPrice?.toFixed(2)}</td>
-                    <td className="py-3 px-4 text-right">${h.currentPrice?.toFixed(2)}</td>
-                    <td className={`py-3 px-4 text-right font-semibold ${h.pnl >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                      {h.pnl >= 0 ? "+" : ""}${h.pnl?.toFixed(2)}
-                      <span className="text-xs ml-1">({h.pnlPercent?.toFixed(1)}%)</span>
-                    </td>
+          <div className="glass-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="text-xs text-[#5d6470] bg-[#eef0f3]/70 border-b border-[#0b0c0e]/10">
+                    <th className="text-left py-3 px-4 font-medium">Symbol</th>
+                    <th className="text-right py-3 px-4 font-medium">Qty</th>
+                    <th className="text-right py-3 px-4 font-medium">Avg Price</th>
+                    <th className="text-right py-3 px-4 font-medium">Current</th>
+                    <th className="text-right py-3 px-4 font-medium">P&amp;L</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {portfolio.holdings.slice(0, 5).map((h) => (
+                    <tr
+                      key={h.symbol}
+                      className="border-b border-[#0b0c0e]/8 last:border-0 hover:bg-[#eef0f3]/60 cursor-pointer transition"
+                      onClick={() => navigate(`/stock/${h.symbol}`)}
+                    >
+                      <td className="py-3 px-4 font-display font-medium text-[#0b0c0e]">{h.symbol}</td>
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#0b0c0e]">{h.quantity}</td>
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#5d6470]">${h.avgPrice?.toFixed(2)}</td>
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#0b0c0e]">${h.currentPrice?.toFixed(2)}</td>
+                      <td className={`py-3 px-4 text-right font-mono font-medium tabular-nums ${h.pnl >= 0 ? "text-[#0f8a54]" : "text-[#c92a2a]"}`}>
+                        {h.pnl >= 0 ? "+" : "-"}${Math.abs(h.pnl || 0).toFixed(2)}
+                        <span className="text-xs ml-1 opacity-85">({h.pnlPercent?.toFixed(1)}%)</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -275,8 +279,8 @@ const Dashboard = () => {
       {/* Trending Stocks */}
       <div className="mb-8">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="section-title mb-0">🔥 Trending Stocks</h2>
-          <Link to="/screener" className="text-primary-400 text-sm hover:underline flex items-center gap-1">
+          <h2 className="section-title mb-0">Trending Stocks</h2>
+          <Link to="/screener" className="text-[#1f2de6] text-sm font-medium hover:underline flex items-center gap-1">
             View All <FiArrowRight size={14} />
           </Link>
         </div>
@@ -286,7 +290,7 @@ const Dashboard = () => {
           ))}
         </div>
         {trending.length === 0 && (
-          <div className="glass-card p-8 text-center text-dark-400">
+          <div className="glass-card p-8 text-center text-sm text-[#5d6470]">
             Loading trending stocks...
           </div>
         )}
@@ -295,8 +299,8 @@ const Dashboard = () => {
       {/* Market News */}
       <div>
         <div className="flex justify-between items-center mb-4">
-          <h2 className="section-title mb-0">📰 Market News</h2>
-          <Link to="/news" className="text-primary-400 text-sm hover:underline flex items-center gap-1">
+          <h2 className="section-title mb-0">Market News</h2>
+          <Link to="/news" className="text-[#1f2de6] text-sm font-medium hover:underline flex items-center gap-1">
             View All <FiArrowRight size={14} />
           </Link>
         </div>
@@ -306,7 +310,7 @@ const Dashboard = () => {
           ))}
         </div>
         {news.length === 0 && (
-          <div className="glass-card p-8 text-center text-dark-400">
+          <div className="glass-card p-8 text-center text-sm text-[#5d6470]">
             Loading market news...
           </div>
         )}

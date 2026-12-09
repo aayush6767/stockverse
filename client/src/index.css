@@ -2,84 +2,274 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Allow React #root to remain transparent to the landing document structure */
+#root {
+  display: contents;
+}
+
+/* Neutralize landing-page system.css layout overrides inside the authenticated app shell */
+:where(.app-shell) .grid {
+  grid-template-columns: none;
+  column-gap: normal;
+  row-gap: normal;
+}
+:where(.app-shell) .grid > :where(*) {
+  grid-column: auto;
+}
+
 @layer base {
-  body {
-    @apply bg-dark-950 text-gray-100 antialiased;
+  .app-shell {
+    background-color: var(--p-bg, #eef0f3);
+    color: var(--p-ink, #0b0c0e);
+    font-family: var(--font-text, "Funnel Sans", system-ui, sans-serif);
+    min-height: 100vh;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
+  .app-shell button,
+  .app-shell [type="button"],
+  .app-shell [type="submit"],
+  .app-shell [type="reset"] {
+    background-color: transparent;
+    border: 0;
   }
-  ::-webkit-scrollbar-track {
-    @apply bg-dark-900;
+
+  .app-shell table {
+    border-collapse: collapse;
+    border-color: inherit;
   }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-dark-600 rounded-full;
+
+  .app-shell input,
+  .app-shell textarea,
+  .app-shell select {
+    font: inherit;
+    color: inherit;
+  }
+
+  .app-shell h1,
+  .app-shell h2,
+  .app-shell h3,
+  .app-shell h4 {
+    font-family: var(--font-display, "Funnel Display", system-ui, sans-serif);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: #0b0c0e;
+  }
+
+  .app-shell .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer components {
-  .glass-card {
-    @apply bg-dark-800/50 backdrop-blur-xl border border-dark-700/50 rounded-2xl shadow-xl;
+  .app-shell .glass-card {
+    background: #ffffff;
+    border: 1px solid rgba(11, 12, 14, 0.11);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04);
   }
 
-  .btn-primary {
-    @apply bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 px-6 rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-primary-600/25 active:scale-95;
+  .app-shell .stat-card {
+    background: #ffffff;
+    border: 1px solid rgba(11, 12, 14, 0.11);
+    border-radius: 6px;
+    padding: 20px;
+    transition: border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .btn-secondary {
-    @apply bg-dark-700 hover:bg-dark-600 text-white font-semibold py-2.5 px-6 rounded-xl transition-all duration-200 active:scale-95;
+  .app-shell .stat-card:hover {
+    border-color: rgba(11, 12, 14, 0.22);
   }
 
-  .btn-success {
-    @apply bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-6 rounded-xl transition-all duration-200 active:scale-95;
+  .app-shell .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    background: #1f2de6;
+    color: #ffffff;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 0 18px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: pointer;
+  }
+  .app-shell .btn-primary:hover {
+    background: #1924c2;
+  }
+  .app-shell .btn-primary:active {
+    transform: translateY(1px) scale(0.985);
   }
 
-  .btn-danger {
-    @apply bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 px-6 rounded-xl transition-all duration-200 active:scale-95;
+  .app-shell .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    background: #e2e5ea;
+    color: #0b0c0e;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 0 18px;
+    border-radius: 4px;
+    border: 1px solid rgba(11, 12, 14, 0.12);
+    transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: pointer;
+  }
+  .app-shell .btn-secondary:hover {
+    background: #d5d9e0;
+    border-color: rgba(11, 12, 14, 0.22);
+  }
+  .app-shell .btn-secondary:active {
+    transform: translateY(1px) scale(0.985);
   }
 
-  .input-field {
-    @apply w-full bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all;
+  .app-shell .btn-success {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    background: #0f8a54;
+    color: #ffffff;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 0 18px;
+    border-radius: 4px;
+    transition: background-color 150ms ease, transform 90ms ease;
+    cursor: pointer;
+  }
+  .app-shell .btn-success:hover {
+    background: #0b6f43;
   }
 
-  .stat-card {
-    @apply glass-card p-5 hover:border-primary-500/30 transition-all duration-300;
+  .app-shell .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    background: #c92a2a;
+    color: #ffffff;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 0 18px;
+    border-radius: 4px;
+    transition: background-color 150ms ease, transform 90ms ease;
+    cursor: pointer;
+  }
+  .app-shell .btn-danger:hover {
+    background: #a61e1e;
   }
 
-  .green-text {
-    @apply text-emerald-400;
+  .app-shell .input-field {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid rgba(11, 12, 14, 0.18);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 15px;
+    color: #0b0c0e;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .app-shell .input-field::placeholder {
+    color: #5d6470;
+  }
+  .app-shell .input-field:focus {
+    outline: none;
+    border-color: #1f2de6;
+    box-shadow: 0 0 0 3px rgba(31, 45, 230, 0.14);
   }
 
-  .red-text {
-    @apply text-red-400;
+  .app-shell .green-text {
+    color: #0f8a54;
   }
 
-  .page-container {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
+  .app-shell .red-text {
+    color: #c92a2a;
   }
 
-  .section-title {
-    @apply text-2xl font-bold text-white mb-6;
+  .app-shell .page-container {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 32px 24px 64px;
+  }
+  @media (min-width: 1024px) {
+    .app-shell .page-container {
+      padding: 40px 32px 72px;
+    }
   }
 
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  .app-shell .section-title {
+    font-family: var(--font-display, "Funnel Display", system-ui, sans-serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: #0b0c0e;
+    margin-bottom: 16px;
   }
 
-  .badge-green {
-    @apply badge bg-emerald-500/20 text-emerald-400;
+  .app-shell .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
-  .badge-red {
-    @apply badge bg-red-500/20 text-red-400;
+  .app-shell .badge-green {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: rgba(15, 138, 84, 0.11);
+    color: #0b6f43;
+    border: 1px solid rgba(15, 138, 84, 0.2);
   }
 
-  .badge-blue {
-    @apply badge bg-blue-500/20 text-blue-400;
+  .app-shell .badge-red {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: rgba(201, 42, 42, 0.1);
+    color: #a61e1e;
+    border: 1px solid rgba(201, 42, 42, 0.2);
   }
 
-  .badge-yellow {
-    @apply badge bg-yellow-500/20 text-yellow-400;
+  .app-shell .badge-blue {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: rgba(31, 45, 230, 0.1);
+    color: #1924c2;
+    border: 1px solid rgba(31, 45, 230, 0.2);
+  }
+
+  .app-shell .badge-yellow {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: rgba(180, 118, 12, 0.11);
+    color: #8f5c00;
+    border: 1px solid rgba(180, 118, 12, 0.22);
   }
 }

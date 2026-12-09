@@ -107,7 +107,7 @@ const StockDetail = () => {
           name: profile?.name || symbol,
         });
         setInWatchlist(true);
-        toast.success("Added to watchlist! ⭐");
+        toast.success("Added to watchlist");
       }
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed");
@@ -118,7 +118,7 @@ const StockDetail = () => {
     return (
       <div className="page-container">
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#0b0c0e]/15 border-t-[#1f2de6]"></div>
         </div>
       </div>
     );
@@ -135,37 +135,37 @@ const StockDetail = () => {
             <img
               src={profile.logo}
               alt={symbol}
-              className="w-14 h-14 rounded-xl bg-white p-2"
+              className="w-14 h-14 rounded border border-[#0b0c0e]/10 bg-white p-2 object-contain"
               onError={(e) => (e.target.style.display = "none")}
             />
           )}
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-3xl font-bold">{symbol?.toUpperCase()}</h1>
+              <h1 className="text-3xl font-medium text-[#0b0c0e]">{symbol?.toUpperCase()}</h1>
               {profile?.exchange && (
                 <span className="badge-blue">{profile.exchange}</span>
               )}
             </div>
-            <p className="text-dark-400">
-              {profile?.name || symbol} · {profile?.finnhubIndustry || ""}
+            <p className="text-sm text-[#5d6470]">
+              {profile?.name || symbol} {profile?.finnhubIndustry ? `· ${profile.finnhubIndustry}` : ""}
             </p>
-            <div className="flex items-center gap-4 mt-3">
-              <span className="text-4xl font-bold">
+            <div className="flex flex-wrap items-center gap-4 mt-3">
+              <span className="text-4xl font-mono font-medium text-[#0b0c0e] tabular-nums">
                 ${quote?.price?.toFixed(2)}
               </span>
               <div
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg ${
-                  isPositive ? "bg-emerald-500/10" : "bg-red-500/10"
+                className={`flex items-center gap-1.5 px-3 py-1 rounded ${
+                  isPositive ? "bg-[#0f8a54]/10" : "bg-[#c92a2a]/10"
                 }`}
               >
                 {isPositive ? (
-                  <FiTrendingUp className="text-emerald-400" />
+                  <FiTrendingUp className="text-[#0f8a54]" size={15} />
                 ) : (
-                  <FiTrendingDown className="text-red-400" />
+                  <FiTrendingDown className="text-[#c92a2a]" size={15} />
                 )}
                 <span
-                  className={`font-semibold ${
-                    isPositive ? "text-emerald-400" : "text-red-400"
+                  className={`font-mono text-sm font-medium tabular-nums ${
+                    isPositive ? "text-[#0f8a54]" : "text-[#c92a2a]"
                   }`}
                 >
                   {isPositive ? "+" : ""}
@@ -180,11 +180,18 @@ const StockDetail = () => {
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3">
           <button onClick={() => setTradeModal(true)} className="btn-success flex items-center gap-2">
-            <FiPlus size={18} />
+            <FiPlus size={16} />
             Trade
           </button>
-          <button onClick={toggleWatchlist} className={`flex items-center gap-2 font-semibold py-2.5 px-6 rounded-xl transition-all ${inWatchlist ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30" : "btn-secondary"}`}>
-            <FiEye size={18} />
+          <button
+            onClick={toggleWatchlist}
+            className={`flex items-center gap-2 font-medium py-2 px-4 rounded text-sm min-h-[40px] transition-colors ${
+              inWatchlist
+                ? "bg-[#b4760c]/15 text-[#8f5c00] border border-[#b4760c]/30"
+                : "btn-secondary"
+            }`}
+          >
+            <FiEye size={16} />
             {inWatchlist ? "Watching" : "Watch"}
           </button>
           <button
@@ -192,7 +199,7 @@ const StockDetail = () => {
             disabled={aiLoading}
             className="btn-primary flex items-center gap-2"
           >
-            <FiCpu size={18} />
+            <FiCpu size={16} />
             {aiLoading ? "Analyzing..." : "AI Analysis"}
           </button>
         </div>
@@ -207,25 +214,25 @@ const StockDetail = () => {
           { label: "Day Low", value: `$${quote?.low?.toFixed(2)}` },
         ].map((s, i) => (
           <div key={i} className="stat-card">
-            <p className="text-xs text-dark-400 mb-1">{s.label}</p>
-            <p className="text-lg font-bold">{s.value}</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-1">{s.label}</p>
+            <p className="text-lg font-mono font-medium text-[#0b0c0e] tabular-nums">{s.value}</p>
           </div>
         ))}
       </div>
 
       {/* Chart */}
       <div className="glass-card p-6 mb-8">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-bold">Price Chart</h2>
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <h2 className="text-lg font-medium text-[#0b0c0e]">Price Chart</h2>
           <div className="flex gap-2">
             {["daily", "weekly", "monthly"].map((intv) => (
               <button
                 key={intv}
                 onClick={() => setInterval(intv)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                className={`px-3.5 py-1.5 rounded text-sm font-medium transition-colors ${
                   interval === intv
-                    ? "bg-primary-600 text-white"
-                    : "bg-dark-700 text-dark-400 hover:text-white"
+                    ? "bg-[#1f2de6] text-white"
+                    : "bg-[#e2e5ea] text-[#5d6470] hover:text-[#0b0c0e]"
                 }`}
               >
                 {intv.charAt(0).toUpperCase() + intv.slice(1)}
@@ -239,23 +246,23 @@ const StockDetail = () => {
       {/* AI Analysis */}
       {aiAnalysis && (
         <div className="glass-card p-6 mb-8 animate-fade-in">
-          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <FiCpu className="text-primary-400" />
+          <h2 className="text-lg font-medium text-[#0b0c0e] mb-4 flex items-center gap-2">
+            <FiCpu className="text-[#1f2de6]" />
             AI Analysis for {symbol}
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Recommendation */}
-            <div className="bg-dark-800 rounded-xl p-4">
-              <p className="text-sm text-dark-400 mb-2">AI Recommendation</p>
+            <div className="bg-[#eef0f3] border border-[#0b0c0e]/8 rounded p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-2">AI Recommendation</p>
               <div className="flex items-center gap-3">
                 <span
-                  className={`text-2xl font-bold ${
+                  className={`text-2xl font-display font-medium ${
                     aiAnalysis.recommendation?.includes("Buy")
-                      ? "text-emerald-400"
+                      ? "text-[#0f8a54]"
                       : aiAnalysis.recommendation?.includes("Sell")
-                        ? "text-red-400"
-                        : "text-yellow-400"
+                        ? "text-[#c92a2a]"
+                        : "text-[#8f5c00]"
                   }`}
                 >
                   {aiAnalysis.recommendation || "N/A"}
@@ -267,15 +274,15 @@ const StockDetail = () => {
             </div>
 
             {/* Risk */}
-            <div className="bg-dark-800 rounded-xl p-4">
-              <p className="text-sm text-dark-400 mb-2">Risk Assessment</p>
+            <div className="bg-[#eef0f3] border border-[#0b0c0e]/8 rounded p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-2">Risk Assessment</p>
               <span
-                className={`text-2xl font-bold ${
+                className={`text-2xl font-display font-medium ${
                   aiAnalysis.riskLevel === "Low"
-                    ? "text-emerald-400"
+                    ? "text-[#0f8a54]"
                     : aiAnalysis.riskLevel === "High"
-                      ? "text-red-400"
-                      : "text-yellow-400"
+                      ? "text-[#c92a2a]"
+                      : "text-[#8f5c00]"
                 }`}
               >
                 {aiAnalysis.riskLevel || "N/A"}
@@ -283,18 +290,18 @@ const StockDetail = () => {
             </div>
 
             {/* Key Levels */}
-            <div className="bg-dark-800 rounded-xl p-4">
-              <p className="text-sm text-dark-400 mb-2">Key Levels</p>
-              <div className="flex gap-4">
+            <div className="bg-[#eef0f3] border border-[#0b0c0e]/8 rounded p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-2">Key Levels</p>
+              <div className="flex gap-6">
                 <div>
-                  <p className="text-xs text-dark-400">Support</p>
-                  <p className="font-bold text-emerald-400">
+                  <p className="text-xs text-[#5d6470]">Support</p>
+                  <p className="font-mono font-medium text-[#0f8a54] tabular-nums">
                     {aiAnalysis.support || "N/A"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-dark-400">Resistance</p>
-                  <p className="font-bold text-red-400">
+                  <p className="text-xs text-[#5d6470]">Resistance</p>
+                  <p className="font-mono font-medium text-[#c92a2a] tabular-nums">
                     {aiAnalysis.resistance || "N/A"}
                   </p>
                 </div>
@@ -302,38 +309,38 @@ const StockDetail = () => {
             </div>
 
             {/* Sentiment */}
-            <div className="bg-dark-800 rounded-xl p-4">
-              <p className="text-sm text-dark-400 mb-2">News Sentiment</p>
+            <div className="bg-[#eef0f3] border border-[#0b0c0e]/8 rounded p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-2">News Sentiment</p>
               <span
-                className={`text-lg font-bold ${
+                className={`text-lg font-display font-medium ${
                   aiAnalysis.newsSentiment === "Bullish"
-                    ? "text-emerald-400"
+                    ? "text-[#0f8a54]"
                     : aiAnalysis.newsSentiment === "Bearish"
-                      ? "text-red-400"
-                      : "text-yellow-400"
+                      ? "text-[#c92a2a]"
+                      : "text-[#8f5c00]"
                 }`}
               >
                 {aiAnalysis.newsSentiment || "N/A"}
               </span>
-              <p className="text-xs text-dark-400 mt-1">
+              <p className="text-xs text-[#5d6470] mt-1">
                 {aiAnalysis.sentimentExplanation || ""}
               </p>
             </div>
           </div>
 
           {/* Technical Summary */}
-          <div className="mt-4 bg-dark-800 rounded-xl p-4">
-            <p className="text-sm text-dark-400 mb-2">Technical Summary</p>
-            <p className="text-sm">{aiAnalysis.technicalSummary || "N/A"}</p>
+          <div className="mt-4 bg-[#eef0f3] border border-[#0b0c0e]/8 rounded p-4">
+            <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-2">Technical Summary</p>
+            <p className="text-sm text-[#0b0c0e] leading-relaxed">{aiAnalysis.technicalSummary || "N/A"}</p>
           </div>
 
           {/* Outlook */}
-          <div className="mt-4 bg-dark-800 rounded-xl p-4">
-            <p className="text-sm text-dark-400 mb-2">Short-Term Outlook (1 Week)</p>
-            <p className="text-sm">{aiAnalysis.shortTermOutlook || "N/A"}</p>
+          <div className="mt-4 bg-[#eef0f3] border border-[#0b0c0e]/8 rounded p-4">
+            <p className="text-xs font-medium uppercase tracking-wider text-[#5d6470] mb-2">Short-Term Outlook (1 Week)</p>
+            <p className="text-sm text-[#0b0c0e] leading-relaxed">{aiAnalysis.shortTermOutlook || "N/A"}</p>
           </div>
 
-          <p className="text-xs text-dark-500 mt-4 flex items-center gap-1">
+          <p className="text-xs text-[#5d6470] mt-4 flex items-center gap-1.5">
             <FiInfo size={12} />
             AI analysis is for educational purposes only. Not financial advice.
           </p>
@@ -345,7 +352,7 @@ const StockDetail = () => {
         <div className="mb-8 animate-fade-in">
           <SentimentMeter score={sentiment.score} sentiment={sentiment.overallSentiment} />
           {sentiment.summary && (
-            <p className="text-sm text-dark-400 mt-2 text-center">{sentiment.summary}</p>
+            <p className="text-sm text-[#5d6470] mt-2 text-center">{sentiment.summary}</p>
           )}
         </div>
       )}
@@ -353,32 +360,32 @@ const StockDetail = () => {
       {/* Company Info */}
       {profile && profile.name && (
         <div className="glass-card p-6 mb-8">
-          <h2 className="text-lg font-bold mb-4">About {profile.name}</h2>
+          <h2 className="text-lg font-medium text-[#0b0c0e] mb-4">About {profile.name}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             {profile.country && (
               <div>
-                <p className="text-dark-400">Country</p>
-                <p className="font-medium">{profile.country}</p>
+                <p className="text-xs text-[#5d6470]">Country</p>
+                <p className="font-medium text-[#0b0c0e]">{profile.country}</p>
               </div>
             )}
             {profile.currency && (
               <div>
-                <p className="text-dark-400">Currency</p>
-                <p className="font-medium">{profile.currency}</p>
+                <p className="text-xs text-[#5d6470]">Currency</p>
+                <p className="font-mono font-medium text-[#0b0c0e]">{profile.currency}</p>
               </div>
             )}
             {profile.marketCapitalization && (
               <div>
-                <p className="text-dark-400">Market Cap</p>
-                <p className="font-medium">
+                <p className="text-xs text-[#5d6470]">Market Cap</p>
+                <p className="font-mono font-medium text-[#0b0c0e] tabular-nums">
                   ${(profile.marketCapitalization / 1000).toFixed(1)}B
                 </p>
               </div>
             )}
             {profile.ipo && (
               <div>
-                <p className="text-dark-400">IPO Date</p>
-                <p className="font-medium">{profile.ipo}</p>
+                <p className="text-xs text-[#5d6470]">IPO Date</p>
+                <p className="font-mono font-medium text-[#0b0c0e] tabular-nums">{profile.ipo}</p>
               </div>
             )}
           </div>
@@ -387,7 +394,7 @@ const StockDetail = () => {
               href={profile.weburl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary-400 text-sm hover:underline mt-3 inline-block"
+              className="text-[#1f2de6] text-sm font-medium hover:underline mt-4 inline-block"
             >
               {profile.weburl} →
             </a>

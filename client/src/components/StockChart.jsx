@@ -10,9 +10,16 @@ const StockChart = ({ data, label = "Price" }) => {
   const candles = useMemo(() => {
     if (!Array.isArray(data)) return [];
     return data
-      .filter((d) => d?.date && Number.isFinite(d.open) && Number.isFinite(d.high) && Number.isFinite(d.low) && Number.isFinite(d.close))
+      .filter(
+        (d) =>
+          d?.date &&
+          Number.isFinite(d.open) &&
+          Number.isFinite(d.high) &&
+          Number.isFinite(d.low) &&
+          Number.isFinite(d.close)
+      )
       .map((d) => ({
-        time: d.date, // YYYY-MM-DD
+        time: d.date,
         open: d.open,
         high: d.high,
         low: d.low,
@@ -28,29 +35,29 @@ const StockChart = ({ data, label = "Price" }) => {
       autoSize: true,
       layout: {
         background: { color: "transparent" },
-        textColor: "#94a3b8",
-        fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial",
+        textColor: "#5d6470",
+        fontFamily: '"DM Mono", ui-monospace, monospace',
       },
       grid: {
-        vertLines: { color: "rgba(51, 65, 85, 0.25)" },
-        horzLines: { color: "rgba(51, 65, 85, 0.25)" },
+        vertLines: { color: "rgba(11, 12, 14, 0.06)" },
+        horzLines: { color: "rgba(11, 12, 14, 0.06)" },
       },
       rightPriceScale: {
-        borderColor: "rgba(51, 65, 85, 0.6)",
+        borderColor: "rgba(11, 12, 14, 0.14)",
       },
       timeScale: {
-        borderColor: "rgba(51, 65, 85, 0.6)",
+        borderColor: "rgba(11, 12, 14, 0.14)",
         timeVisible: true,
         secondsVisible: false,
       },
       crosshair: {
         vertLine: {
-          color: "rgba(148, 163, 184, 0.3)",
+          color: "rgba(31, 45, 230, 0.35)",
           width: 1,
           style: 0,
         },
         horzLine: {
-          color: "rgba(148, 163, 184, 0.3)",
+          color: "rgba(31, 45, 230, 0.35)",
           width: 1,
           style: 0,
         },
@@ -58,18 +65,18 @@ const StockChart = ({ data, label = "Price" }) => {
     });
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: "#10b981",
-      downColor: "#ef4444",
-      borderUpColor: "#10b981",
-      borderDownColor: "#ef4444",
-      wickUpColor: "#10b981",
-      wickDownColor: "#ef4444",
+      upColor: "#0f8a54",
+      downColor: "#c92a2a",
+      borderUpColor: "#0f8a54",
+      borderDownColor: "#c92a2a",
+      wickUpColor: "#0f8a54",
+      wickDownColor: "#c92a2a",
     });
 
     const volumeSeries = chart.addSeries(HistogramSeries, {
       priceFormat: { type: "volume" },
       priceScaleId: "",
-      color: "rgba(99, 102, 241, 0.6)",
+      color: "rgba(31, 45, 230, 0.28)",
     });
 
     candleSeries.priceScale().applyOptions({
@@ -103,12 +110,14 @@ const StockChart = ({ data, label = "Price" }) => {
       return;
     }
 
-    candleSeries.setData(candles.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
+    candleSeries.setData(
+      candles.map(({ time, open, high, low, close }) => ({ time, open, high, low, close }))
+    );
     volumeSeries.setData(
       candles.map((c) => ({
         time: c.time,
         value: c.volume,
-        color: c.close >= c.open ? "rgba(16, 185, 129, 0.45)" : "rgba(239, 68, 68, 0.45)",
+        color: c.close >= c.open ? "rgba(15, 138, 84, 0.38)" : "rgba(201, 42, 42, 0.38)",
       }))
     );
 
@@ -117,15 +126,15 @@ const StockChart = ({ data, label = "Price" }) => {
 
   if (!candles.length) {
     return (
-      <div className="flex items-center justify-center h-64 text-dark-400">
-        No chart data available
+      <div className="flex items-center justify-center h-64 text-sm text-[#5d6470] bg-[#eef0f3] rounded border border-[#0b0c0e]/10">
+        Historical candlestick data unavailable for this feed.
       </div>
     );
   }
 
   return (
     <div className="h-72 md:h-80">
-      <div className="text-xs text-dark-400 mb-2">{label}</div>
+      <div className="text-xs font-mono text-[#5d6470] mb-2">{label}</div>
       <div ref={containerRef} className="w-full h-full" />
     </div>
   );
