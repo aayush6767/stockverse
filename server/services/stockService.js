@@ -72,78 +72,128 @@ export const getCompanyProfile = async (symbol) => {
   }
 };
 
+const YAHOO_CHART_BASE = "https://query1.finance.yahoo.com/v8/finance/chart";
+
+const normalizeCandles = (rows) => {
+  const byDate = new Map();
+  for (const row of rows) {
+    if (
+      row?.date &&
+      Number.isFinite(row.open) &&
+      Number.isFinite(row.high) &&
+      Number.isFinite(row.low) &&
+      Number.isFinite(row.close)
+    ) {
+      byDate.set(row.date, {
+        date: row.date,
+        open: row.open,
+        high: row.high,
+        low: row.low,
+        close: row.close,
+        volume: Number.isFinite(row.volume) ? row.volume : 0,
+      });
+    }
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+};
+
+const getHistoricalDataFromAlphaVantage = async (symbol, interval = "daily") => {
+  const configMap = {
+    daily: { func: "TIME_SERIES_DAILY", seriesKey: "Time Series (Daily)" },
+    weekly: { func: "TIME_SERIES_WEEKLY", seriesKey: "Weekly Time Series" },
+    monthly: { func: "TIME_SERIES_MONTHLY", seriesKey: "Monthly Time Series" },
+  };
+  const { func, seriesKey } = configMap[interval] || configMap.daily;
+
+  const { data } = await axios.get(ALPHA_VANTAGE_BASE, {
+    params: {
+      function: func,
+      symbol,
+      apikey: process.env.ALPHA_VANTAGE_KEY,
+      outputsize: "compact",
+    },
+    timeout: 8000,
+  });
+
+  const timeSeries = data?.[seriesKey];
+  if (!timeSeries) return [];
+
+  const rows = Object.entries(timeSeries)
+    .slice(0, 120)
+    .map(([date, values]) => ({
+      date,
+      open: parseFloat(values["1. open"]),
+      high: parseFloat(values["2. high"]),
+      low: parseFloat(values["3. low"]),
+      close: parseFloat(values["4. close"]),
+      volume: parseInt(values["5. volume"], 10),
+    }));
+
+  return normalizeCandles(rows);
+};
+
+const getHistoricalDataFromYahoo = async (symbol, interval = "daily") => {
+  const paramMap = {
+    daily: { yfInterval: "1d", range: "6mo" },
+    weekly: { yfInterval: "1wk", range: "3y" },
+    monthly: { yfInterval: "1mo", range: "10y" },
+  };
+  const { yfInterval, range } = paramMap[interval] || paramMap.daily;
+
+  const { data } = await axios.get(
+    `${YAHOO_CHART_BASE}/${encodeURIComponent(symbol)}`,
+    {
+      params: { interval: yfInterval, range },
+      headers: { "User-Agent": "Mozilla/5.0" },
+      timeout: 8000,
+    }
+  );
+
+  const chartResult = data?.chart?.result?.[0];
+  const timestamps = chartResult?.timestamp;
+  const quote = chartResult?.indicators?.quote?.[0];
+  if (!Array.isArray(timestamps) || !quote) return [];
+
+  const rows = timestamps.map((ts, i) => ({
+    date: new Date(ts * 1000).toISOString().slice(0, 10),
+    open: Number(quote.open?.[i]),
+    high: Number(quote.high?.[i]),
+    low: Number(quote.low?.[i]),
+    close: Number(quote.close?.[i]),
+    volume: Number(quote.volume?.[i] || 0),
+  }));
+
+  return normalizeCandles(rows);
+};
+
 export const getHistoricalData = async (symbol, interval = "daily") => {
   const cacheKey = `history_${symbol}_${interval}`;
   const cached = cache.get(cacheKey);
   if (cached) return cached;
 
-  try {
-    const useAlpha = Boolean(process.env.ALPHA_VANTAGE_KEY);
-    const useFinnhub = Boolean(process.env.FINNHUB_API_KEY);
+  const providers = [
+    process.env.ALPHA_VANTAGE_KEY
+      ? () => getHistoricalDataFromAlphaVantage(symbol, interval)
+      : null,
+    () => getHistoricalDataFromYahoo(symbol, interval),
+    process.env.FINNHUB_API_KEY
+      ? () => getHistoricalDataFromFinnhub(symbol, interval)
+      : null,
+  ].filter(Boolean);
 
-    // Fallback-first when Alpha Vantage key is missing.
-    if (!useAlpha && useFinnhub) {
-      const result = await getHistoricalDataFromFinnhub(symbol, interval);
-      cache.set(cacheKey, result, 900);
-      return result;
-    }
-
-    let func = "TIME_SERIES_DAILY";
-    let seriesKey = "Time Series (Daily)";
-
-    if (interval === "weekly") {
-      func = "TIME_SERIES_WEEKLY";
-      seriesKey = "Weekly Time Series";
-    } else if (interval === "monthly") {
-      func = "TIME_SERIES_MONTHLY";
-      seriesKey = "Monthly Time Series";
-    }
-
-    const { data } = await axios.get(ALPHA_VANTAGE_BASE, {
-      params: {
-        function: func,
-        symbol,
-        apikey: process.env.ALPHA_VANTAGE_KEY,
-        outputsize: "compact",
-      },
-    });
-
-    const timeSeries = data[seriesKey];
-    if (!timeSeries) {
-      if (useFinnhub) {
-        const fallback = await getHistoricalDataFromFinnhub(symbol, interval);
-        cache.set(cacheKey, fallback, 900);
-        return fallback;
-      }
-      return [];
-    }
-
-    const result = Object.entries(timeSeries)
-      .slice(0, 90)
-      .map(([date, values]) => ({
-        date,
-        open: parseFloat(values["1. open"]),
-        high: parseFloat(values["2. high"]),
-        low: parseFloat(values["3. low"]),
-        close: parseFloat(values["4. close"]),
-        volume: parseInt(values["5. volume"]),
-      }))
-      .reverse();
-
-    cache.set(cacheKey, result, 900);
-    return result;
-  } catch (err) {
-    if (process.env.FINNHUB_API_KEY) {
-      try {
-        const result = await getHistoricalDataFromFinnhub(symbol, interval);
+  for (const fetchCandles of providers) {
+    try {
+      const result = await fetchCandles();
+      if (Array.isArray(result) && result.length > 0) {
         cache.set(cacheKey, result, 900);
         return result;
-      } catch {
-        // ignore and fall through to generic error
       }
+    } catch {
+      // Try next configured provider
     }
-    throw new Error("Failed to fetch historical data");
   }
+
+  throw new Error("Failed to fetch historical data");
 };
 
 const getHistoricalDataFromFinnhub = async (symbol, interval = "daily") => {
@@ -161,30 +211,23 @@ const getHistoricalDataFromFinnhub = async (symbol, interval = "daily") => {
       to: now,
       token: process.env.FINNHUB_API_KEY,
     },
+    timeout: 8000,
   });
 
   if (!data || data.s !== "ok" || !Array.isArray(data.t)) {
     return [];
   }
 
-  const result = data.t.map((ts, i) => {
-    const date = new Date(ts * 1000).toISOString().slice(0, 10);
-    return {
-      date,
-      open: Number(data.o?.[i]),
-      high: Number(data.h?.[i]),
-      low: Number(data.l?.[i]),
-      close: Number(data.c?.[i]),
-      volume: Number(data.v?.[i] || 0),
-    };
-  });
+  const rows = data.t.map((ts, i) => ({
+    date: new Date(ts * 1000).toISOString().slice(0, 10),
+    open: Number(data.o?.[i]),
+    high: Number(data.h?.[i]),
+    low: Number(data.l?.[i]),
+    close: Number(data.c?.[i]),
+    volume: Number(data.v?.[i] || 0),
+  }));
 
-  return result.filter((d) =>
-    Number.isFinite(d.open) &&
-    Number.isFinite(d.high) &&
-    Number.isFinite(d.low) &&
-    Number.isFinite(d.close)
-  );
+  return normalizeCandles(rows);
 };
 
 export const getMarketNews = async (category = "general") => {
