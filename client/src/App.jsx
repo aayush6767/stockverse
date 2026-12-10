@@ -4,7 +4,7 @@ import { Toaster } from "react-hot-toast";
 import { AuthProvider, hasClerkKey } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { SignIn, SignUp, SignedIn, SignedOut } from "@clerk/clerk-react";
+import { SignIn, SignUp, Show } from "@clerk/react";
 
 import Landing from "./pages/Landing";
 
@@ -90,14 +90,14 @@ function AppLayout() {
             element={
               hasClerkKey ? (
                 <>
-                  <SignedIn>
+                  <Show when="signed-in">
                     <Navigate to="/dashboard" replace />
-                  </SignedIn>
-                  <SignedOut>
+                  </Show>
+                  <Show when="signed-out">
                     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10 bg-[#eef0f3]">
                       <SignIn routing="path" path="/sign-in" appearance={clerkAppearance} />
                     </div>
-                  </SignedOut>
+                  </Show>
                 </>
               ) : (
                 <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
@@ -116,14 +116,14 @@ function AppLayout() {
             element={
               hasClerkKey ? (
                 <>
-                  <SignedIn>
+                  <Show when="signed-in">
                     <Navigate to="/dashboard" replace />
-                  </SignedIn>
-                  <SignedOut>
+                  </Show>
+                  <Show when="signed-out">
                     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10 bg-[#eef0f3]">
                       <SignUp routing="path" path="/sign-up" appearance={clerkAppearance} />
                     </div>
-                  </SignedOut>
+                  </Show>
                 </>
               ) : (
                 <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">

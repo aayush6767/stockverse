@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { useAuth as useClerkAuth, useClerk } from "@clerk/clerk-react";
+import { useAuth as useClerkAuth, useClerk } from "@clerk/react";
 import api from "../services/api";
 
 const AuthContext = createContext();

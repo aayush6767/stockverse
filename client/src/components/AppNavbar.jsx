@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth, hasClerkKey } from "../context/AuthContext";
-import { UserButton } from "@clerk/clerk-react";
+import { UserButton } from "@clerk/react";
 import {
   FiHome,
   FiPieChart,
@@ -105,7 +105,7 @@ const AppNavbar = () => {
             <Link to="/profile" className="badge-blue hover:bg-[#1f2de6]/15 transition-colors">
               Lvl {user?.level || 1}
             </Link>
-            {hasClerkKey && <UserButton afterSignOutUrl="/" />}
+            {hasClerkKey && <UserButton />}
             <button
               onClick={handleLogout}
               className="text-[#5d6470] hover:text-[#c92a2a] transition-colors p-2 rounded hover:bg-[#e2e5ea]"
